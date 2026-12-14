@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DietApp • Flutter e GetX | UFRA</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f5ec;color:#123d32;font:clamp(17px,1.5vw,24px)/1.45 system-ui,sans-serif}
+main{max-width:1500px;min-height:100svh;margin:auto;padding:4vh 5vw;display:grid;grid-template-columns: minmax(0,1fr) min(36vw,410px);gap:6vw;align-items:center}
+article{display:flex;flex-direction:column;min-height:90svh;justify-content:space-between;gap:26px}
+header,nav,footer{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:.76em}
+header,footer{justify-content:space-between}
+strong{font-size:1.5em;letter-spacing:-.05em}
+header span,small{font-weight:700;letter-spacing:.1em;text-transform:uppercase;font-size:14px}
+small,a{color:#146447}
+a{text-underline-offset:4px}
+h1{font-size:clamp(37px,4.9vw,84px);line-height:1.03;letter-spacing:-.055em;margin:.32em 0}
+p{margin:1em 0;max-width:56ch}
+section[hidden]{display:none}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#123d32;color:#e1ffb5;border-radius:16px;padding:1.1em;font: .85em/1.55 Consolas,monospace}
+aside{background:#e3eccf;border-radius:14px;padding:16px 20px;font-size:.9em}
+button{font:inherit;border:1px solid #123d32;background:transparent;color:inherit;border-radius:30px;padding:11px 20px;cursor:pointer}
+button:last-child{background:#123d32;color:white}
+button:disabled{opacity:.4;cursor:default}
+iframe{display:block;width:100%;height:min(82svh,820px);border:7px solid #123d32;border-radius:30px;background:white;box-shadow:0 22px 48px #153c321c}
+figure{margin:0;text-align:center;font-size:15px}
+figcaption{margin-top:16px}
+progress{accent-color:#146447;width:100%;height:7px;display:block;margin-bottom:18px}
+@media(max-width:860px){main{display:block;padding:24px 5vw}article{min-height:0}figure{max-width:410px;margin:32px auto}iframe{height:740px}nav{gap:8px}footer{gap:8px}}
+@media print{main,section[hidden]{display:block}figure,footer,progress{display:none}section{break-after:page}pre{color:black}}
+</style>
+<main>
+<article>
+<header><strong>DietApp</strong><span>UFRA · Web e Mobile</span></header>
+<div>
+<section>
+<small>Aplicação</small>
+<h1>DietApp</h1>
+<p>O DietApp reúne um catálogo de alimentos, um diário de refeições e um contador de água. A tela inicial resume o que foi registrado nesta sessão.</p>
+<p><b>Flutter</b> desenha as oito telas. <b>GetX</b> conecta a navegação aos dados que elas compartilham.</p>
+<aside>A consulta de um alimento não altera o diário. O total de calorias só muda com o registro de uma refeição.</aside>
+</section>
+<section hidden>
+<small>Arquitetura</small>
+<h1>Arquitetura do aplicativo</h1>
+<p>Os modelos descrevem os dados. As páginas usam componentes reutilizáveis para exibi-los. Os controllers mantêm o estado da sessão e aplicam as regras.</p>
+<pre>data/ + models/  →  catálogo local
+pages/ + widgets/  →  interface
+controllers/  →  água e refeições</pre>
+<aside>O modelo Refeicao reúne nome, quantidade e calorias. O RefeicoesController mantém a lista de registros da sessão.</aside>
+</section>
+<section hidden>
+<small>Navegação</small>
+<h1>Navegação entre telas</h1>
+<p>O <b>GetMaterialApp</b> recebe a lista de rotas em <b>getPages</b>. Cada GetPage associa um caminho a uma tela. As constantes de Rotas evitam repetir os caminhos nos botões.</p>
+<pre>GetPage(name: Rotas.catalogo,
+  page: () => CatalogoPage(
+    categoria: Get.parameters['categoria'] ?? '',
+  ),
+)</pre>
+<aside>Em /catalogo?categoria=Frutas, o catálogo exibe apenas os itens desse grupo. Sem o parâmetro, exibe a lista completa.</aside>
+</section>
+<section hidden>
+<small>Parâmetros</small>
+<h1>Um ID leva ao detalhe</h1>
+<p>O arroz mantém o ID <b>arroz</b> mesmo quando o filtro muda sua posição na lista. A rota <b>/alimento/:id</b> usa esse identificador para localizar o registro.</p>
+<pre>Get.toNamed(Rotas.alimento(alimento.id))
+          ↓ /alimento/arroz
+Get.parameters['id']  →  'arroz'</pre>
+<aside>Get.back() retorna à lista com o filtro anterior. Se o ID não existir, a página oferece um link para o catálogo.</aside>
+</section>
+<section hidden>
+<small>Dependências</small>
+<h1>Um contador, duas telas</h1>
+<p>Na abertura, <b>initialBinding</b> registra os controllers. A opção permanent mantém as instâncias enquanto o app está aberto. A página inicial e a de hidratação usam o mesmo contador.</p>
+<pre>Get.put(HidratacaoController(),
+        permanent: true);
+
+final agua = Get.find&lt;HidratacaoController&gt;();</pre>
+<aside>Dois copos de 250 ml correspondem a 500 ml tanto na tela de hidratação quanto no resumo.</aside>
+</section>
+<section hidden>
+<small>Estado reativo</small>
+<h1>Do toque à barra de progresso</h1>
+<p>O botão chama <b>beberCopo()</b>. O controller limita a contagem entre zero e oito. O volume e o progresso são calculados a partir do mesmo valor observável.</p>
+<pre>final copos = 0.obs;
+int get mlBebidos => copos.value * mlPorCopo;
+double get progresso => copos.value / meta;</pre>
+<aside>Obx atualiza o contador, os ícones dos copos e a barra de progresso quando o valor observado muda.</aside>
+</section>
+<section hidden>
+<small>Refeições</small>
+<h1>Da validação ao total</h1>
+<p>O formulário verifica nome, quantidade e calorias. Com os campos válidos, cria uma Refeicao e envia o objeto ao controller. Cada inserção atualiza o histórico e o resumo.</p>
+<pre>final refeicoes = &lt;Refeicao&gt;[].obs;
+int get totalKcal => refeicoes.fold(
+  0, (soma, item) => soma + item.calorias);</pre>
+<aside>O total é calculado a partir dos registros. Uma refeição de 200 kcal e outra de 320 kcal somam 520 kcal.</aside>
+</section>
+<section hidden>
+<small>Verificação</small>
+<h1>O que os testes garantem?</h1>
+<p>Quatro testes verificam os limites do contador, o detalhe por ID com filtro, a hidratação entre telas e a validação e soma das refeições.</p>
+<p>Os dados do catálogo são ilustrativos. Os registros ficam em memória e se perdem ao recarregar o app. Uma evolução seria salvar o diário por data.</p>
+<aside>Os testes de interface simulam a navegação e a entrada de dados em uma tela de 360 × 740 pixels lógicos.</aside>
+</section>
+</div>
+<div><progress max="8" value="1" aria-label="Progresso"></progress>
+<footer><nav><button id="prev">← Voltar</button><span id="count" aria-live="polite"></span><button id="next">Avançar →</button></nav>
+<a id="source" target="_blank" rel="noopener">Ver código ↗</a></footer></div>
+</article>
+<figure><iframe title="DietApp interativo" src="app/"></iframe><figcaption><a href="app/" target="_blank" rel="noopener">Abrir aplicativo em outra aba ↗</a></figcaption></figure>
+</main>
+<script>
+const slides = [...document.querySelectorAll('section')];
+const files = ['lib/pages/home_page.dart','lib','lib/main.dart','lib/pages/detalhe_page.dart','lib/main.dart','lib/controllers/hidratacao_controller.dart','lib/controllers/refeicoes_controller.dart','test/widget_test.dart'];
+const prev = document.querySelector('#prev'), next = document.querySelector('#next');
+let current = 0;
+function show(n) {
+  current = Math.max(0,Math.min(n,slides.length-1));
+  slides.forEach((slide,i)=>slide.hidden=i!==current);
+  prev.disabled=current===0;
+  next.textContent=current===slides.length-1?'Reiniciar':'Avançar →';
+  document.querySelector('#count').textContent=(current+1)+' / '+slides.length;
+  document.querySelector('progress').value=current+1;
+  const file=files[current];
+  document.querySelector('#source').href='https://github.com/CarlosVinniFernandes/DietApp/'+(file==='lib'?'tree':'blob')+'/main/'+file;
+  history.replaceState(null,'','#'+(current+1));
+}
+prev.onclick=()=>show(current-1);
+next.onclick=()=>show((current+1)%slides.length);
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight')next.click();
+  if(e.key==='ArrowLeft')prev.click();
+});
+show((parseInt(location.hash.slice(1))||1)-1);
+</script>
+</html>
